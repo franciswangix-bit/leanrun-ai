@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>LeanRun AI - 减脂打卡与跑步追踪</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <main class="phone-shell" aria-label="LeanRun AI 移动端演示">
+      <section class="device-frame">
+        <div class="status-bar" aria-hidden="true">
+          <span>10:44</span>
+          <div class="status-icons"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="app-screen">
+          <header class="app-header">
+            <div>
+              <p class="eyebrow">LeanRun AI</p>
+              <h1 id="view-title">今日计划</h1>
+            </div>
+            <button class="profile-pill" type="button" data-action="open-plan">
+              <span class="pulse-dot"></span>
+              160斤 男性
+            </button>
+          </header>
+
+          <section id="view-today" class="view is-active" aria-labelledby="view-title"></section>
+          <section id="view-food" class="view" aria-label="饮食打卡"></section>
+          <section id="view-run" class="view" aria-label="跑步追踪"></section>
+          <section id="view-plan" class="view" aria-label="减脂计划"></section>
+          <section id="view-trends" class="view" aria-label="趋势报告"></section>
+        </div>
+
+        <nav class="bottom-nav" aria-label="底部导航">
+          <button class="nav-item is-active" type="button" data-view="today"><span>⌁</span>今日</button>
+          <button class="nav-item" type="button" data-view="food"><span>◐</span>饮食</button>
+          <button class="nav-item" type="button" data-view="run"><span>↗</span>跑步</button>
+          <button class="nav-item" type="button" data-view="plan"><span>◇</span>计划</button>
+          <button class="nav-item" type="button" data-view="trends"><span>▥</span>趋势</button>
+        </nav>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

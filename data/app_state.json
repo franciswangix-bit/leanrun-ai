@@ -1,0 +1,290 @@
+{
+  "profile": {
+    "gender": "男性",
+    "currentWeightJin": 160,
+    "targetWeightJin": 140,
+    "days": 60,
+    "dailyBudget": 1650,
+    "weeklyRunGoal": 20,
+    "todayWeightJin": 159.2,
+    "planAdvice": "建议每日 1650 kcal，周跑量 20 km。当前目标偏激进，优先保证蛋白质和睡眠，每 7 天根据体重变化校准。"
+  },
+  "meals": {
+    "breakfast": {
+      "name": "早餐",
+      "icon": "☕",
+      "foods": "鸡蛋 / 全麦面包 / 拿铁",
+      "kcal": 430,
+      "tags": [
+        "高蛋白",
+        "碳水适中",
+        "已估算"
+      ],
+      "uploaded": true,
+      "preview": null
+    },
+    "lunch": {
+      "name": "午餐",
+      "icon": "◒",
+      "foods": "鸡胸肉沙拉 / 米饭半份 / 汤",
+      "kcal": 610,
+      "tags": [
+        "外食",
+        "蛋白充足",
+        "少油"
+      ],
+      "uploaded": true,
+      "preview": null
+    },
+    "dinner": {
+      "name": "晚餐",
+      "icon": "◐",
+      "foods": "等待上传晚餐图片",
+      "kcal": 0,
+      "tags": [
+        "待打卡"
+      ],
+      "uploaded": false,
+      "preview": null
+    },
+    "snack": {
+      "name": "加餐",
+      "icon": "✦",
+      "foods": "可选加餐，上传后估算",
+      "kcal": 0,
+      "tags": [
+        "可选"
+      ],
+      "uploaded": false,
+      "preview": null
+    }
+  },
+  "run": {
+    "uploaded": true,
+    "preview": null,
+    "distance": 5,
+    "duration": "00:33:36",
+    "calories": 293,
+    "pace": "6'43\"/km",
+    "heartRate": 149,
+    "steps": 5932,
+    "pressure": 2.7,
+    "weeklyDistance": 12.4
+  },
+  "foodLogs": [
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月08日",
+      "weekday": "今天",
+      "total": 1040,
+      "budget": 1650,
+      "net": 747,
+      "status": "达标",
+      "meals": "早餐 430 / 午餐 610 / 晚餐待上传",
+      "advice": "晚餐建议 450-520 kcal"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月07日",
+      "weekday": "周日",
+      "total": 1580,
+      "budget": 1650,
+      "net": 1291,
+      "status": "达标",
+      "meals": "早餐 390 / 午餐 640 / 晚餐 550",
+      "advice": "蛋白质充足，碳水适中"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月06日",
+      "weekday": "周六",
+      "total": 1710,
+      "budget": 1650,
+      "net": 1488,
+      "status": "达标",
+      "meals": "早餐 420 / 午餐 780 / 晚餐 510",
+      "advice": "跑步抵扣后仍在计划内"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月05日",
+      "weekday": "周五",
+      "total": 1890,
+      "budget": 1650,
+      "net": 1890,
+      "status": "超额",
+      "meals": "早餐 510 / 午餐 830 / 晚餐 550",
+      "advice": "外食偏高，次日减少主食"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月04日",
+      "weekday": "周四",
+      "total": 1530,
+      "budget": 1650,
+      "net": 1289,
+      "status": "达标",
+      "meals": "早餐 360 / 午餐 620 / 晚餐 550",
+      "advice": "晚餐结构较稳"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月03日",
+      "weekday": "周三",
+      "total": 1620,
+      "budget": 1650,
+      "net": 1620,
+      "status": "达标",
+      "meals": "早餐 410 / 午餐 680 / 晚餐 530",
+      "advice": "接近额度，夜间不加餐"
+    },
+    {
+      "month": "2026-05",
+      "monthLabel": "2026年5月",
+      "date": "05月31日",
+      "weekday": "周日",
+      "total": 1660,
+      "budget": 1650,
+      "net": 1410,
+      "status": "达标",
+      "meals": "早餐 390 / 午餐 720 / 晚餐 550",
+      "advice": "运动抵扣后达标"
+    },
+    {
+      "month": "2026-05",
+      "monthLabel": "2026年5月",
+      "date": "05月30日",
+      "weekday": "周六",
+      "total": 1810,
+      "budget": 1650,
+      "net": 1810,
+      "status": "超额",
+      "meals": "早餐 430 / 午餐 860 / 晚餐 520",
+      "advice": "聚餐热量偏高，次日轻食"
+    },
+    {
+      "month": "2026-05",
+      "monthLabel": "2026年5月",
+      "date": "05月29日",
+      "weekday": "周五",
+      "total": 1490,
+      "budget": 1650,
+      "net": 1490,
+      "status": "达标",
+      "meals": "早餐 360 / 午餐 610 / 晚餐 520",
+      "advice": "摄入稳定，继续保持"
+    }
+  ],
+  "runLogs": [
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月08日",
+      "title": "室内跑步",
+      "distance": 5,
+      "duration": "00:33:36",
+      "calories": 293,
+      "pace": "6'43\"/km",
+      "heartRate": 149,
+      "status": "达标"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月06日",
+      "title": "周末轻松跑",
+      "distance": 5.2,
+      "duration": "00:36:12",
+      "calories": 308,
+      "pace": "6'58\"/km",
+      "heartRate": 143,
+      "status": "达标"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月04日",
+      "title": "有氧慢跑",
+      "distance": 4.2,
+      "duration": "00:29:08",
+      "calories": 241,
+      "pace": "6'56\"/km",
+      "heartRate": 146,
+      "status": "稳定"
+    },
+    {
+      "month": "2026-06",
+      "monthLabel": "2026年6月",
+      "date": "06月02日",
+      "title": "恢复跑",
+      "distance": 3.2,
+      "duration": "00:22:40",
+      "calories": 188,
+      "pace": "7'05\"/km",
+      "heartRate": 138,
+      "status": "低强度"
+    },
+    {
+      "month": "2026-05",
+      "monthLabel": "2026年5月",
+      "date": "05月31日",
+      "title": "户外节奏跑",
+      "distance": 6.1,
+      "duration": "00:39:50",
+      "calories": 356,
+      "pace": "6'32\"/km",
+      "heartRate": 151,
+      "status": "达标"
+    },
+    {
+      "month": "2026-05",
+      "monthLabel": "2026年5月",
+      "date": "05月28日",
+      "title": "室内节奏跑",
+      "distance": 5,
+      "duration": "00:33:36",
+      "calories": 293,
+      "pace": "6'43\"/km",
+      "heartRate": 149,
+      "status": "达标"
+    },
+    {
+      "month": "2026-05",
+      "monthLabel": "2026年5月",
+      "date": "05月25日",
+      "title": "轻松恢复跑",
+      "distance": 3.6,
+      "duration": "00:25:20",
+      "calories": 211,
+      "pace": "7'02\"/km",
+      "heartRate": 136,
+      "status": "低强度"
+    }
+  ],
+  "trends": {
+    "calories": [
+      1480,
+      1710,
+      1580,
+      1620,
+      1890,
+      1530,
+      1260
+    ],
+    "runs": [
+      3.2,
+      0,
+      5,
+      0,
+      4.2,
+      0,
+      5
+    ]
+  }
+}

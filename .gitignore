@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+.vercel/
+node_modules/
+.codex-monitor/
+.pycache/
+data/uploads/*
+!data/uploads/.gitkeep
+feishu-auth-qrcode.png
+qrcodes/
+codex-bridge-helper.sh
+feishu-cli-helper.sh
+scripts/codex_usage_monitor.sh
