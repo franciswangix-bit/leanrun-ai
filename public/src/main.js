@@ -3,7 +3,7 @@ const VIEW_TITLES = {
   food: "饮食打卡",
   run: "跑步追踪",
   plan: "AI 减脂计划",
-  trends: "趋势报告",
+  account: "我的账号",
 };
 
 const mealPresets = {
@@ -52,6 +52,14 @@ const state = {
     weeklyRunGoal: 20,
     todayWeightJin: 159.2,
     planAdvice: "建议每日 1650 kcal，周跑量 20 km。当前目标偏激进，优先保证蛋白质和睡眠，每 7 天根据体重变化校准。",
+  },
+  account: {
+    loggedIn: false,
+    provider: null,
+    phone: "",
+    displayName: "未登录用户",
+    avatarText: "未",
+    lastLoginAt: "",
   },
   meals: {
     breakfast: { ...mealPresets.breakfast, uploaded: true, preview: null },
@@ -102,7 +110,7 @@ const views = {
   food: document.querySelector("#view-food"),
   run: document.querySelector("#view-run"),
   plan: document.querySelector("#view-plan"),
-  trends: document.querySelector("#view-trends"),
+  account: document.querySelector("#view-account"),
 };
 const title = document.querySelector("#view-title");
 const toast = document.querySelector("#toast");
@@ -137,11 +145,26 @@ const API = {
     if (!response.ok) throw new Error("plan submit failed");
     return response.json();
   },
+  async login(payload) {
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error("login failed");
+    return response.json();
+  },
+  async logout() {
+    const response = await fetch("/api/logout", { method: "POST" });
+    if (!response.ok) throw new Error("logout failed");
+    return response.json();
+  },
 };
 
 function applyServerState(serverState) {
   if (!serverState) return;
   Object.assign(state.profile, serverState.profile || {});
+  Object.assign(state.account, serverState.account || {});
   Object.assign(state.meals, serverState.meals || {});
   Object.assign(state.run, serverState.run || {});
   state.foodLogs = serverState.foodLogs || state.foodLogs;
@@ -348,6 +371,53 @@ async function submitPlanUpdate() {
   render();
   setView("plan");
   showToast(`AI 已刷新计划：${estimate.dailyBudget} kcal / 周跑 ${estimate.weeklyRunGoal} km`);
+}
+
+async function loginAccount(provider) {
+  const phoneInput = document.querySelector("[data-login-phone]");
+  const phone = (phoneInput?.value || "").trim();
+  if (provider === "phone" && !/^1\d{10}$/.test(phone)) {
+    showToast("请输入 11 位手机号");
+    return;
+  }
+  const fallbackAccount = provider === "lark"
+    ? { loggedIn: true, provider: "lark", phone: "", displayName: "飞书用户", avatarText: "飞", lastLoginAt: new Date().toLocaleString("zh-CN", { hour12: false }) }
+    : { loggedIn: true, provider: "phone", phone, displayName: `用户 ${phone.slice(-4)}`, avatarText: phone.slice(-2), lastLoginAt: new Date().toLocaleString("zh-CN", { hour12: false }) };
+  if (API.enabled) {
+    try {
+      const payload = await API.login({ provider, phone });
+      applyServerState(payload.state);
+      render();
+      setView("account");
+      showToast(provider === "lark" ? "飞书账号登录成功" : "手机号登录成功");
+      return;
+    } catch (_error) {
+      API.enabled = false;
+      showToast("后端登录失败，已切换本地演示模式");
+    }
+  }
+  state.account = fallbackAccount;
+  render();
+  setView("account");
+}
+
+async function logoutAccount() {
+  if (API.enabled) {
+    try {
+      const payload = await API.logout();
+      applyServerState(payload.state);
+      render();
+      setView("account");
+      showToast("已退出登录");
+      return;
+    } catch (_error) {
+      API.enabled = false;
+    }
+  }
+  state.account = { loggedIn: false, provider: null, phone: "", displayName: "未登录用户", avatarText: "未", lastLoginAt: "" };
+  render();
+  setView("account");
+  showToast("已退出登录");
 }
 
 function getAdvice() {
@@ -614,14 +684,19 @@ function renderPlan() {
       <button class="primary-button submit-plan" type="button" data-action="submit-plan">提交并刷新 AI 计划</button>
       <div class="ai-card"><p><strong>同步范围：</strong>提交后会更新首页热量额度、饮食页达标率、跑步页周目标和趋势页完成率。</p></div>
     </section>
+    ${renderTrendContent()}
   `;
 }
 
-function renderTrends() {
+function renderTrendContent() {
   const maxKcal = Math.max(...state.trends.calories);
   const maxRun = Math.max(...state.trends.runs);
-  views.trends.innerHTML = `
-    <section class="trend-grid">
+  return `
+    <section class="section trend-grid">
+      <div class="section-head">
+        <h2>趋势报告</h2>
+        <span class="tag green">已并入计划</span>
+      </div>
       <article class="trend-card">
         <div class="row-between"><h2 style="margin:0;">7天摄入趋势</h2><span class="tag green">合规率 71%</span></div>
         <div class="bars">${state.trends.calories.map((value) => `<div class="bar ${value > state.profile.dailyBudget ? "orange" : ""}" style="height:${Math.max(18, value / maxKcal * 100)}%" title="${value} kcal"></div>`).join("")}</div>
@@ -645,12 +720,55 @@ function renderTrends() {
   `;
 }
 
+function renderAccount() {
+  const account = state.account;
+  const providerLabel = account.provider === "lark" ? "飞书账号" : account.provider === "phone" ? "手机号" : "未登录";
+  views.account.innerHTML = `
+    <article class="account-hero">
+      <div class="account-avatar">${account.avatarText || "未"}</div>
+      <div>
+        <p class="eyebrow">My Account</p>
+        <h2>${account.loggedIn ? account.displayName : "登录后同步你的减脂数据"}</h2>
+        <p>${account.loggedIn ? `当前使用${providerLabel}登录，数据会保存在当前账号。` : "支持手机号登录，也支持飞书账号一键登录。"}</p>
+      </div>
+    </article>
+
+    <section class="section plan-card">
+      <div class="plan-row"><span>登录状态</span><strong>${account.loggedIn ? "已登录" : "未登录"}</strong></div>
+      <div class="plan-row"><span>登录方式</span><strong>${providerLabel}</strong></div>
+      <div class="plan-row"><span>账号标识</span><strong>${account.phone || account.displayName || "-"}</strong></div>
+      <div class="plan-row"><span>最近登录</span><strong>${account.lastLoginAt || "-"}</strong></div>
+    </section>
+
+    <section class="section plan-card">
+      <div class="section-head">
+        <h2>手机号登录</h2>
+        <span class="tag blue">Demo 验证</span>
+      </div>
+      <label class="field">手机号<input type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" data-login-phone /></label>
+      <button class="primary-button submit-plan" type="button" data-action="phone-login">手机号登录</button>
+      <p class="small muted" style="margin: 10px 0 0;">当前版本为 Demo 登录，不发送真实短信验证码。</p>
+    </section>
+
+    <section class="section plan-card">
+      <div class="section-head">
+        <h2>飞书账号登录</h2>
+        <span class="tag green">企业账号</span>
+      </div>
+      <p class="small muted">点击后模拟飞书 OAuth 登录。真实上线时可替换为飞书开放平台授权回调。</p>
+      <button class="ghost-button lark-login-button" type="button" data-action="lark-login">使用飞书账号登录</button>
+    </section>
+
+    ${account.loggedIn ? `<button class="ghost-button logout-button" type="button" data-action="logout">退出登录</button>` : ""}
+  `;
+}
+
 function render() {
   renderToday();
   renderFood();
   renderRun();
   renderPlan();
-  renderTrends();
+  renderAccount();
   bindDynamicEvents();
 }
 
@@ -778,6 +896,9 @@ function bindDynamicEvents() {
       const action = button.dataset.action;
       if (action === "open-plan") setView("plan");
       if (action === "submit-plan") submitPlanUpdate();
+      if (action === "phone-login") loginAccount("phone");
+      if (action === "lark-login") loginAccount("lark");
+      if (action === "logout") logoutAccount();
       if (action === "simulate-full-day") {
         state.meals.dinner = { ...mealPresets.dinner, uploaded: true, preview: null };
         render();

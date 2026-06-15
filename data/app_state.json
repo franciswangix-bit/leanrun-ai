@@ -9,6 +9,14 @@
     "todayWeightJin": 159.2,
     "planAdvice": "建议每日 1650 kcal，周跑量 20 km。当前目标偏激进，优先保证蛋白质和睡眠，每 7 天根据体重变化校准。"
   },
+  "account": {
+    "loggedIn": false,
+    "provider": null,
+    "phone": "",
+    "displayName": "未登录用户",
+    "avatarText": "未",
+    "lastLoginAt": ""
+  },
   "meals": {
     "breakfast": {
       "name": "早餐",

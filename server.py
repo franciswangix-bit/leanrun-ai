@@ -47,6 +47,14 @@ DEFAULT_STATE: dict[str, Any] = {
         "todayWeightJin": 159.2,
         "planAdvice": "建议每日 1650 kcal，周跑量 20 km。当前目标偏激进，优先保证蛋白质和睡眠，每 7 天根据体重变化校准。",
     },
+    "account": {
+        "loggedIn": False,
+        "provider": None,
+        "phone": "",
+        "displayName": "未登录用户",
+        "avatarText": "未",
+        "lastLoginAt": "",
+    },
     "meals": {
         "breakfast": {**MEAL_PRESETS["breakfast"], "uploaded": True, "preview": None},
         "lunch": {**MEAL_PRESETS["lunch"], "uploaded": True, "preview": None},
@@ -264,6 +272,37 @@ def update_today_run_log(state: dict[str, Any]) -> None:
     state["runLogs"] = [log, *[item for item in state.get("runLogs", []) if item.get("date") != parts["date"]]]
 
 
+def now_label() -> str:
+    return datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+
+
+def login_account(state: dict[str, Any], provider: str, phone: str = "") -> dict[str, Any]:
+    if provider == "phone":
+        if not re.fullmatch(r"1\d{10}", phone or ""):
+            raise ValueError("请输入 11 位手机号")
+        account = {
+            "loggedIn": True,
+            "provider": "phone",
+            "phone": phone,
+            "displayName": f"用户 {phone[-4:]}",
+            "avatarText": phone[-2:],
+            "lastLoginAt": now_label(),
+        }
+    elif provider == "lark":
+        account = {
+            "loggedIn": True,
+            "provider": "lark",
+            "phone": "",
+            "displayName": "飞书用户",
+            "avatarText": "飞",
+            "lastLoginAt": now_label(),
+        }
+    else:
+        raise ValueError("不支持的登录方式")
+    state["account"] = account
+    return account
+
+
 class LeanRunHandler(SimpleHTTPRequestHandler):
     server_version = "LeanRunAI/1.0"
 
@@ -322,6 +361,19 @@ class LeanRunHandler(SimpleHTTPRequestHandler):
                 sync_plan_to_logs(state)
                 save_state(state)
                 json_response(self, {"ok": True, "state": state, "estimate": estimate})
+                return
+            if parsed.path == "/api/login":
+                state = load_state()
+                payload = read_json(self)
+                account = login_account(state, str(payload.get("provider") or "phone"), str(payload.get("phone") or ""))
+                save_state(state)
+                json_response(self, {"ok": True, "state": state, "account": account})
+                return
+            if parsed.path == "/api/logout":
+                state = load_state()
+                state["account"] = copy.deepcopy(DEFAULT_STATE["account"])
+                save_state(state)
+                json_response(self, {"ok": True, "state": state})
                 return
             if parsed.path == "/api/upload/meal":
                 fields, raw, filename = parse_multipart(self)
