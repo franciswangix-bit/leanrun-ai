@@ -16,6 +16,7 @@ import shutil
 import sys
 import time
 import uuid
+import hashlib
 from datetime import datetime
 from http import HTTPStatus
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -28,6 +29,9 @@ DATA_DIR = ROOT / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
 STATE_FILE = DATA_DIR / "app_state.json"
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+DEMO_USERS: dict[str, str] = {
+    "test": hashlib.sha256("test123".encode("utf-8")).hexdigest(),
+}
 
 MEAL_PRESETS: dict[str, dict[str, Any]] = {
     "breakfast": {"name": "早餐", "icon": "☕", "foods": "鸡蛋 / 全麦面包 / 拿铁", "kcal": 430, "tags": ["高蛋白", "碳水适中", "已估算"]},
@@ -44,56 +48,38 @@ DEFAULT_STATE: dict[str, Any] = {
         "days": 60,
         "dailyBudget": 1650,
         "weeklyRunGoal": 20,
-        "todayWeightJin": 159.2,
-        "planAdvice": "建议每日 1650 kcal，周跑量 20 km。当前目标偏激进，优先保证蛋白质和睡眠，每 7 天根据体重变化校准。",
+        "todayWeightJin": 160,
+        "planAdvice": "请先登录并上传饮食、跑步数据，AI 会根据你的记录生成动态建议。",
     },
     "account": {
         "loggedIn": False,
         "provider": None,
-        "phone": "",
+        "username": "",
         "displayName": "未登录用户",
         "avatarText": "未",
         "lastLoginAt": "",
     },
     "meals": {
-        "breakfast": {**MEAL_PRESETS["breakfast"], "uploaded": True, "preview": None},
-        "lunch": {**MEAL_PRESETS["lunch"], "uploaded": True, "preview": None},
-        "dinner": {**MEAL_PRESETS["dinner"], "uploaded": False, "kcal": 0, "foods": "等待上传晚餐图片", "tags": ["待打卡"], "preview": None},
-        "snack": {**MEAL_PRESETS["snack"], "uploaded": False, "kcal": 0, "foods": "可选加餐，上传后估算", "tags": ["可选"], "preview": None},
+        "breakfast": {"name": "早餐", "icon": "☕", "foods": "等待上传早餐图片", "kcal": 0, "tags": ["待上传"], "uploaded": False, "preview": None},
+        "lunch": {"name": "午餐", "icon": "◒", "foods": "等待上传午餐图片", "kcal": 0, "tags": ["待上传"], "uploaded": False, "preview": None},
+        "dinner": {"name": "晚餐", "icon": "◐", "foods": "等待上传晚餐图片", "kcal": 0, "tags": ["待上传"], "uploaded": False, "preview": None},
+        "snack": {"name": "加餐", "icon": "✦", "foods": "可选加餐，上传后估算", "kcal": 0, "tags": ["可选"], "uploaded": False, "preview": None},
     },
     "run": {
-        "uploaded": True,
+        "uploaded": False,
         "preview": None,
-        "distance": 5,
-        "duration": "00:33:36",
-        "calories": 293,
-        "pace": "6'43\"/km",
-        "heartRate": 149,
-        "steps": 5932,
-        "pressure": 2.7,
-        "weeklyDistance": 12.4,
+        "distance": 0,
+        "duration": "--",
+        "calories": 0,
+        "pace": "--",
+        "heartRate": "--",
+        "steps": 0,
+        "pressure": 0,
+        "weeklyDistance": 0,
     },
-    "foodLogs": [
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月08日", "weekday": "今天", "total": 1040, "budget": 1650, "net": 747, "status": "达标", "meals": "早餐 430 / 午餐 610 / 晚餐待上传", "advice": "晚餐建议 450-520 kcal"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月07日", "weekday": "周日", "total": 1580, "budget": 1650, "net": 1291, "status": "达标", "meals": "早餐 390 / 午餐 640 / 晚餐 550", "advice": "蛋白质充足，碳水适中"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月06日", "weekday": "周六", "total": 1710, "budget": 1650, "net": 1488, "status": "达标", "meals": "早餐 420 / 午餐 780 / 晚餐 510", "advice": "跑步抵扣后仍在计划内"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月05日", "weekday": "周五", "total": 1890, "budget": 1650, "net": 1890, "status": "超额", "meals": "早餐 510 / 午餐 830 / 晚餐 550", "advice": "外食偏高，次日减少主食"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月04日", "weekday": "周四", "total": 1530, "budget": 1650, "net": 1289, "status": "达标", "meals": "早餐 360 / 午餐 620 / 晚餐 550", "advice": "晚餐结构较稳"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月03日", "weekday": "周三", "total": 1620, "budget": 1650, "net": 1620, "status": "达标", "meals": "早餐 410 / 午餐 680 / 晚餐 530", "advice": "接近额度，夜间不加餐"},
-        {"month": "2026-05", "monthLabel": "2026年5月", "date": "05月31日", "weekday": "周日", "total": 1660, "budget": 1650, "net": 1410, "status": "达标", "meals": "早餐 390 / 午餐 720 / 晚餐 550", "advice": "运动抵扣后达标"},
-        {"month": "2026-05", "monthLabel": "2026年5月", "date": "05月30日", "weekday": "周六", "total": 1810, "budget": 1650, "net": 1810, "status": "超额", "meals": "早餐 430 / 午餐 860 / 晚餐 520", "advice": "聚餐热量偏高，次日轻食"},
-        {"month": "2026-05", "monthLabel": "2026年5月", "date": "05月29日", "weekday": "周五", "total": 1490, "budget": 1650, "net": 1490, "status": "达标", "meals": "早餐 360 / 午餐 610 / 晚餐 520", "advice": "摄入稳定，继续保持"},
-    ],
-    "runLogs": [
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月08日", "title": "室内跑步", "distance": 5, "duration": "00:33:36", "calories": 293, "pace": "6'43\"/km", "heartRate": 149, "status": "达标"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月06日", "title": "周末轻松跑", "distance": 5.2, "duration": "00:36:12", "calories": 308, "pace": "6'58\"/km", "heartRate": 143, "status": "达标"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月04日", "title": "有氧慢跑", "distance": 4.2, "duration": "00:29:08", "calories": 241, "pace": "6'56\"/km", "heartRate": 146, "status": "稳定"},
-        {"month": "2026-06", "monthLabel": "2026年6月", "date": "06月02日", "title": "恢复跑", "distance": 3.2, "duration": "00:22:40", "calories": 188, "pace": "7'05\"/km", "heartRate": 138, "status": "低强度"},
-        {"month": "2026-05", "monthLabel": "2026年5月", "date": "05月31日", "title": "户外节奏跑", "distance": 6.1, "duration": "00:39:50", "calories": 356, "pace": "6'32\"/km", "heartRate": 151, "status": "达标"},
-        {"month": "2026-05", "monthLabel": "2026年5月", "date": "05月28日", "title": "室内节奏跑", "distance": 5, "duration": "00:33:36", "calories": 293, "pace": "6'43\"/km", "heartRate": 149, "status": "达标"},
-        {"month": "2026-05", "monthLabel": "2026年5月", "date": "05月25日", "title": "轻松恢复跑", "distance": 3.6, "duration": "00:25:20", "calories": 211, "pace": "7'02\"/km", "heartRate": 136, "status": "低强度"},
-    ],
-    "trends": {"calories": [1480, 1710, 1580, 1620, 1890, 1530, 1260], "runs": [3.2, 0, 5, 0, 4.2, 0, 5]},
+    "foodLogs": [],
+    "runLogs": [],
+    "trends": {"calories": [], "runs": []},
 }
 
 
@@ -276,29 +262,22 @@ def now_label() -> str:
     return datetime.now().strftime("%Y/%m/%d %H:%M:%S")
 
 
-def login_account(state: dict[str, Any], provider: str, phone: str = "") -> dict[str, Any]:
-    if provider == "phone":
-        if not re.fullmatch(r"1\d{10}", phone or ""):
-            raise ValueError("请输入 11 位手机号")
-        account = {
-            "loggedIn": True,
-            "provider": "phone",
-            "phone": phone,
-            "displayName": f"用户 {phone[-4:]}",
-            "avatarText": phone[-2:],
-            "lastLoginAt": now_label(),
-        }
-    elif provider == "lark":
-        account = {
-            "loggedIn": True,
-            "provider": "lark",
-            "phone": "",
-            "displayName": "飞书用户",
-            "avatarText": "飞",
-            "lastLoginAt": now_label(),
-        }
-    else:
-        raise ValueError("不支持的登录方式")
+def login_account(state: dict[str, Any], username: str = "", password: str = "") -> dict[str, Any]:
+    username = (username or "").strip()
+    password = password or ""
+    if not username or not password:
+        raise ValueError("请输入账号和密码")
+    password_hash = hashlib.sha256(password.encode("utf-8")).hexdigest()
+    if DEMO_USERS.get(username) != password_hash:
+        raise ValueError("账号或密码不正确")
+    account = {
+        "loggedIn": True,
+        "provider": "password",
+        "username": username,
+        "displayName": f"用户 {username}",
+        "avatarText": username[:2].upper(),
+        "lastLoginAt": now_label(),
+    }
     state["account"] = account
     return account
 
@@ -365,7 +344,7 @@ class LeanRunHandler(SimpleHTTPRequestHandler):
             if parsed.path == "/api/login":
                 state = load_state()
                 payload = read_json(self)
-                account = login_account(state, str(payload.get("provider") or "phone"), str(payload.get("phone") or ""))
+                account = login_account(state, str(payload.get("username") or ""), str(payload.get("password") or ""))
                 save_state(state)
                 json_response(self, {"ok": True, "state": state, "account": account})
                 return

@@ -494,7 +494,6 @@ p { color: var(--muted); line-height: 1.62; }
 }
 .account-hero h2 { margin: 0 0 6px; }
 .account-hero p { margin: 0; font-size: 13px; }
-.lark-login-button,
 .logout-button { width: 100%; }
 .logout-button { margin-top: 14px; }
 

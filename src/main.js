@@ -50,59 +50,38 @@ const state = {
     days: 60,
     dailyBudget: 1650,
     weeklyRunGoal: 20,
-    todayWeightJin: 159.2,
-    planAdvice: "建议每日 1650 kcal，周跑量 20 km。当前目标偏激进，优先保证蛋白质和睡眠，每 7 天根据体重变化校准。",
+    todayWeightJin: 160,
+    planAdvice: "请先登录并上传饮食、跑步数据，AI 会根据你的记录生成动态建议。",
   },
   account: {
     loggedIn: false,
     provider: null,
-    phone: "",
+    username: "",
     displayName: "未登录用户",
     avatarText: "未",
     lastLoginAt: "",
   },
   meals: {
-    breakfast: { ...mealPresets.breakfast, uploaded: true, preview: null },
-    lunch: { ...mealPresets.lunch, uploaded: true, preview: null },
-    dinner: { ...mealPresets.dinner, uploaded: false, kcal: 0, foods: "等待上传晚餐图片", tags: ["待打卡"] },
+    breakfast: { name: "早餐", icon: "☕", foods: "等待上传早餐图片", kcal: 0, tags: ["待上传"], uploaded: false, preview: null },
+    lunch: { name: "午餐", icon: "◒", foods: "等待上传午餐图片", kcal: 0, tags: ["待上传"], uploaded: false, preview: null },
+    dinner: { name: "晚餐", icon: "◐", foods: "等待上传晚餐图片", kcal: 0, tags: ["待上传"], uploaded: false, preview: null },
     snack: { ...mealPresets.snack, uploaded: false, kcal: 0, foods: "可选加餐，上传后估算", tags: ["可选"] },
   },
   run: {
-    uploaded: true,
+    uploaded: false,
     preview: null,
-    distance: 5,
-    duration: "00:33:36",
-    calories: 293,
-    pace: "6'43\"/km",
-    heartRate: 149,
-    steps: 5932,
+    distance: 0,
+    duration: "--",
+    calories: 0,
+    pace: "--",
+    heartRate: "--",
+    steps: 0,
     pressure: 2.7,
-    weeklyDistance: 12.4,
+    weeklyDistance: 0,
   },
-  foodLogs: [
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月08日", weekday: "今天", total: 1040, budget: 1650, net: 747, status: "达标", meals: "早餐 430 / 午餐 610 / 晚餐待上传", advice: "晚餐建议 450-520 kcal" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月07日", weekday: "周日", total: 1580, budget: 1650, net: 1291, status: "达标", meals: "早餐 390 / 午餐 640 / 晚餐 550", advice: "蛋白质充足，碳水适中" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月06日", weekday: "周六", total: 1710, budget: 1650, net: 1488, status: "达标", meals: "早餐 420 / 午餐 780 / 晚餐 510", advice: "跑步抵扣后仍在计划内" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月05日", weekday: "周五", total: 1890, budget: 1650, net: 1890, status: "超额", meals: "早餐 510 / 午餐 830 / 晚餐 550", advice: "外食偏高，次日减少主食" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月04日", weekday: "周四", total: 1530, budget: 1650, net: 1289, status: "达标", meals: "早餐 360 / 午餐 620 / 晚餐 550", advice: "晚餐结构较稳" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月03日", weekday: "周三", total: 1620, budget: 1650, net: 1620, status: "达标", meals: "早餐 410 / 午餐 680 / 晚餐 530", advice: "接近额度，夜间不加餐" },
-    { month: "2026-05", monthLabel: "2026年5月", date: "05月31日", weekday: "周日", total: 1660, budget: 1650, net: 1410, status: "达标", meals: "早餐 390 / 午餐 720 / 晚餐 550", advice: "运动抵扣后达标" },
-    { month: "2026-05", monthLabel: "2026年5月", date: "05月30日", weekday: "周六", total: 1810, budget: 1650, net: 1810, status: "超额", meals: "早餐 430 / 午餐 860 / 晚餐 520", advice: "聚餐热量偏高，次日轻食" },
-    { month: "2026-05", monthLabel: "2026年5月", date: "05月29日", weekday: "周五", total: 1490, budget: 1650, net: 1490, status: "达标", meals: "早餐 360 / 午餐 610 / 晚餐 520", advice: "摄入稳定，继续保持" },
-  ],
-  runLogs: [
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月08日", title: "室内跑步", distance: 5, duration: "00:33:36", calories: 293, pace: "6'43\"/km", heartRate: 149, status: "达标" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月06日", title: "周末轻松跑", distance: 5.2, duration: "00:36:12", calories: 308, pace: "6'58\"/km", heartRate: 143, status: "达标" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月04日", title: "有氧慢跑", distance: 4.2, duration: "00:29:08", calories: 241, pace: "6'56\"/km", heartRate: 146, status: "稳定" },
-    { month: "2026-06", monthLabel: "2026年6月", date: "06月02日", title: "恢复跑", distance: 3.2, duration: "00:22:40", calories: 188, pace: "7'05\"/km", heartRate: 138, status: "低强度" },
-    { month: "2026-05", monthLabel: "2026年5月", date: "05月31日", title: "户外节奏跑", distance: 6.1, duration: "00:39:50", calories: 356, pace: "6'32\"/km", heartRate: 151, status: "达标" },
-    { month: "2026-05", monthLabel: "2026年5月", date: "05月28日", title: "室内节奏跑", distance: 5, duration: "00:33:36", calories: 293, pace: "6'43\"/km", heartRate: 149, status: "达标" },
-    { month: "2026-05", monthLabel: "2026年5月", date: "05月25日", title: "轻松恢复跑", distance: 3.6, duration: "00:25:20", calories: 211, pace: "7'02\"/km", heartRate: 136, status: "低强度" },
-  ],
-  trends: {
-    calories: [1480, 1710, 1580, 1620, 1890, 1530, 1260],
-    runs: [3.2, 0, 5, 0, 4.2, 0, 5],
-  },
+  foodLogs: [],
+  runLogs: [],
+  trends: { calories: [], runs: [] },
 };
 
 const views = {
@@ -213,6 +192,7 @@ function monthlyFoodTotal() {
 
 function monthlyFoodPassRate() {
   const logs = currentMonthLogs(state.foodLogs);
+  if (!logs.length) return 0;
   const passed = logs.filter((log) => (log.net || log.total) <= log.budget).length;
   return Math.round((passed / logs.length) * 100);
 }
@@ -222,6 +202,7 @@ function monthlyRunTotal() {
 }
 
 function monthlyRunPassRate() {
+  if (!state.runLogs.length) return 0;
   const weeklyTarget = state.profile.weeklyRunGoal;
   const estimatedMonthlyTarget = weeklyTarget * 4;
   return Math.min(100, Math.round((monthlyRunTotal() / estimatedMonthlyTarget) * 100));
@@ -232,6 +213,7 @@ function latestMonth(logs) {
 }
 
 function currentMonthLogs(logs) {
+  if (!logs.length) return [];
   const month = latestMonth(logs);
   return logs.filter((log) => log.month === month);
 }
@@ -270,6 +252,8 @@ function renderMonthAccordion(type, logs, renderItem, summary) {
 
 function renderMonthlyStats(type) {
   if (type === "food") {
+    const foodMonthLogs = currentMonthLogs(state.foodLogs);
+    const avgFood = foodMonthLogs.length ? monthlyFoodTotal() / foodMonthLogs.length : 0;
     return `
       <article class="month-card">
         <div class="month-card__head">
@@ -281,13 +265,14 @@ function renderMonthlyStats(type) {
         </div>
         <div class="month-stats">
           <div><span>净摄入累计</span><strong>${formatNumber(monthlyFoodTotal())}</strong><small>kcal</small></div>
-          <div><span>打卡天数</span><strong>${currentMonthLogs(state.foodLogs).length}</strong><small>天</small></div>
-          <div><span>平均净摄入</span><strong>${formatNumber(monthlyFoodTotal() / currentMonthLogs(state.foodLogs).length)}</strong><small>kcal</small></div>
+          <div><span>打卡天数</span><strong>${foodMonthLogs.length}</strong><small>天</small></div>
+          <div><span>平均净摄入</span><strong>${formatNumber(avgFood)}</strong><small>kcal</small></div>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width: ${monthlyFoodPassRate()}%"></div></div>
       </article>
     `;
   }
+  const runMonthLogs = currentMonthLogs(state.runLogs);
   return `
     <article class="month-card month-card--run">
       <div class="month-card__head">
@@ -299,8 +284,8 @@ function renderMonthlyStats(type) {
       </div>
       <div class="month-stats">
         <div><span>跑量累计</span><strong>${monthlyRunTotal().toFixed(1)}</strong><small>km</small></div>
-        <div><span>跑步次数</span><strong>${currentMonthLogs(state.runLogs).length}</strong><small>次</small></div>
-        <div><span>消耗累计</span><strong>${formatNumber(currentMonthLogs(state.runLogs).reduce((sum, log) => sum + log.calories, 0))}</strong><small>kcal</small></div>
+        <div><span>跑步次数</span><strong>${runMonthLogs.length}</strong><small>次</small></div>
+        <div><span>消耗累计</span><strong>${formatNumber(runMonthLogs.reduce((sum, log) => sum + log.calories, 0))}</strong><small>kcal</small></div>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width: ${monthlyRunPassRate()}%"></div></div>
     </article>
@@ -373,32 +358,37 @@ async function submitPlanUpdate() {
   showToast(`AI 已刷新计划：${estimate.dailyBudget} kcal / 周跑 ${estimate.weeklyRunGoal} km`);
 }
 
-async function loginAccount(provider) {
-  const phoneInput = document.querySelector("[data-login-phone]");
-  const phone = (phoneInput?.value || "").trim();
-  if (provider === "phone" && !/^1\d{10}$/.test(phone)) {
-    showToast("请输入 11 位手机号");
+async function loginAccount() {
+  const usernameInput = document.querySelector("[data-login-username]");
+  const passwordInput = document.querySelector("[data-login-password]");
+  const username = (usernameInput?.value || "").trim();
+  const password = passwordInput?.value || "";
+  if (!username || !password) {
+    showToast("请输入账号和密码");
     return;
   }
-  const fallbackAccount = provider === "lark"
-    ? { loggedIn: true, provider: "lark", phone: "", displayName: "飞书用户", avatarText: "飞", lastLoginAt: new Date().toLocaleString("zh-CN", { hour12: false }) }
-    : { loggedIn: true, provider: "phone", phone, displayName: `用户 ${phone.slice(-4)}`, avatarText: phone.slice(-2), lastLoginAt: new Date().toLocaleString("zh-CN", { hour12: false }) };
+  const fallbackAccount = { loggedIn: true, provider: "password", username, displayName: `用户 ${username}`, avatarText: username.slice(0, 2).toUpperCase(), lastLoginAt: new Date().toLocaleString("zh-CN", { hour12: false }) };
   if (API.enabled) {
     try {
-      const payload = await API.login({ provider, phone });
+      const payload = await API.login({ username, password });
       applyServerState(payload.state);
       render();
       setView("account");
-      showToast(provider === "lark" ? "飞书账号登录成功" : "手机号登录成功");
+      showToast("账号登录成功");
       return;
     } catch (_error) {
-      API.enabled = false;
-      showToast("后端登录失败，已切换本地演示模式");
+      showToast("账号或密码不正确");
+      return;
     }
   }
-  state.account = fallbackAccount;
-  render();
-  setView("account");
+  if (username === "test" && password === "test123") {
+    state.account = fallbackAccount;
+    render();
+    setView("account");
+    showToast("账号登录成功");
+  } else {
+    showToast("账号或密码不正确");
+  }
 }
 
 async function logoutAccount() {
@@ -414,7 +404,7 @@ async function logoutAccount() {
       API.enabled = false;
     }
   }
-  state.account = { loggedIn: false, provider: null, phone: "", displayName: "未登录用户", avatarText: "未", lastLoginAt: "" };
+  state.account = { loggedIn: false, provider: null, username: "", displayName: "未登录用户", avatarText: "未", lastLoginAt: "" };
   render();
   setView("account");
   showToast("已退出登录");
@@ -600,7 +590,7 @@ function renderFood() {
         <span class="tag green">本月 ${currentMonthLogs(state.foodLogs).length} 天</span>
       </div>
       <div class="record-list">
-        ${state.foodLogs.map(renderFoodLog).join("")}
+        ${state.foodLogs.length ? state.foodLogs.map(renderFoodLog).join("") : `<div class="empty-state">暂无饮食记录，上传三餐图片后会生成每日打卡。</div>`}
       </div>
     </section>
 
@@ -641,7 +631,7 @@ function renderRun() {
         <span class="tag green">本月 ${monthlyRunTotal().toFixed(1)} km</span>
       </div>
       <div class="record-list">
-        ${state.runLogs.map(renderRunLog).join("")}
+        ${state.runLogs.length ? state.runLogs.map(renderRunLog).join("") : `<div class="empty-state">暂无跑步记录，在今日页上传跑步截图后会生成记录。</div>`}
       </div>
     </section>
   `;
@@ -689,8 +679,12 @@ function renderPlan() {
 }
 
 function renderTrendContent() {
-  const maxKcal = Math.max(...state.trends.calories);
-  const maxRun = Math.max(...state.trends.runs);
+  const calories = state.trends.calories || [];
+  const runs = state.trends.runs || [];
+  const maxKcal = Math.max(...calories, 1);
+  const maxRun = Math.max(...runs, 1);
+  const dietPassRate = state.foodLogs.length ? Math.round(state.foodLogs.filter((log) => (log.net || log.total) <= log.budget).length / state.foodLogs.length * 100) : 0;
+  const runCompletion = state.profile.weeklyRunGoal ? Math.round(state.run.weeklyDistance / state.profile.weeklyRunGoal * 100) : 0;
   return `
     <section class="section trend-grid">
       <div class="section-head">
@@ -698,22 +692,22 @@ function renderTrendContent() {
         <span class="tag green">已并入计划</span>
       </div>
       <article class="trend-card">
-        <div class="row-between"><h2 style="margin:0;">7天摄入趋势</h2><span class="tag green">合规率 71%</span></div>
-        <div class="bars">${state.trends.calories.map((value) => `<div class="bar ${value > state.profile.dailyBudget ? "orange" : ""}" style="height:${Math.max(18, value / maxKcal * 100)}%" title="${value} kcal"></div>`).join("")}</div>
+        <div class="row-between"><h2 style="margin:0;">7天摄入趋势</h2><span class="tag green">合规率 ${dietPassRate}%</span></div>
+        ${calories.length ? `<div class="bars">${calories.map((value) => `<div class="bar ${value > state.profile.dailyBudget ? "orange" : ""}" style="height:${Math.max(18, value / maxKcal * 100)}%" title="${value} kcal"></div>`).join("")}</div>` : `<div class="empty-state">暂无摄入趋势，完成饮食打卡后生成。</div>`}
       </article>
       <article class="trend-card">
         <div class="row-between"><h2 style="margin:0;">本周跑量分布</h2><span class="tag blue">${state.run.weeklyDistance} km</span></div>
-        <div class="bars">${state.trends.runs.map((value) => `<div class="bar" style="height:${value ? Math.max(18, value / maxRun * 100) : 8}%" title="${value} km"></div>`).join("")}</div>
+        ${runs.length ? `<div class="bars">${runs.map((value) => `<div class="bar" style="height:${value ? Math.max(18, value / maxRun * 100) : 8}%" title="${value} km"></div>`).join("")}</div>` : `<div class="empty-state">暂无跑量趋势，上传跑步截图后生成。</div>`}
       </article>
       <article class="trend-card">
-        <div class="row-between"><h2 style="margin:0;">连续打卡</h2><strong style="color: var(--green);">6 天</strong></div>
+        <div class="row-between"><h2 style="margin:0;">连续打卡</h2><strong style="color: var(--green);">0 天</strong></div>
         <div class="week-line">
-          <div class="day-dot done">一</div><div class="day-dot done">二</div><div class="day-dot done">三</div><div class="day-dot warn">四</div><div class="day-dot done">五</div><div class="day-dot done">六</div><div class="day-dot">日</div>
+          <div class="day-dot">一</div><div class="day-dot">二</div><div class="day-dot">三</div><div class="day-dot">四</div><div class="day-dot">五</div><div class="day-dot">六</div><div class="day-dot">日</div>
         </div>
       </article>
       <article class="plan-card">
-        <div class="plan-row"><span>饮食合规率</span><strong>71%</strong></div>
-        <div class="plan-row"><span>跑步完成率</span><strong>${Math.round(state.run.weeklyDistance / state.profile.weeklyRunGoal * 100)}%</strong></div>
+        <div class="plan-row"><span>饮食合规率</span><strong>${dietPassRate}%</strong></div>
+        <div class="plan-row"><span>跑步完成率</span><strong>${runCompletion}%</strong></div>
         <div class="plan-row"><span>距目标体重</span><strong>${(state.profile.todayWeightJin - state.profile.targetWeightJin).toFixed(1)} 斤</strong></div>
       </article>
     </section>
@@ -722,41 +716,33 @@ function renderTrendContent() {
 
 function renderAccount() {
   const account = state.account;
-  const providerLabel = account.provider === "lark" ? "飞书账号" : account.provider === "phone" ? "手机号" : "未登录";
+  const providerLabel = account.provider === "password" ? "账号密码" : "未登录";
   views.account.innerHTML = `
     <article class="account-hero">
       <div class="account-avatar">${account.avatarText || "未"}</div>
       <div>
         <p class="eyebrow">My Account</p>
         <h2>${account.loggedIn ? account.displayName : "登录后同步你的减脂数据"}</h2>
-        <p>${account.loggedIn ? `当前使用${providerLabel}登录，数据会保存在当前账号。` : "支持手机号登录，也支持飞书账号一键登录。"}</p>
+        <p>${account.loggedIn ? `当前使用${providerLabel}登录，数据会保存在当前账号。` : "请使用账号密码登录后开始打卡。"}</p>
       </div>
     </article>
 
     <section class="section plan-card">
       <div class="plan-row"><span>登录状态</span><strong>${account.loggedIn ? "已登录" : "未登录"}</strong></div>
       <div class="plan-row"><span>登录方式</span><strong>${providerLabel}</strong></div>
-      <div class="plan-row"><span>账号标识</span><strong>${account.phone || account.displayName || "-"}</strong></div>
+      <div class="plan-row"><span>账号标识</span><strong>${account.username || account.displayName || "-"}</strong></div>
       <div class="plan-row"><span>最近登录</span><strong>${account.lastLoginAt || "-"}</strong></div>
     </section>
 
     <section class="section plan-card">
       <div class="section-head">
-        <h2>手机号登录</h2>
-        <span class="tag blue">Demo 验证</span>
+        <h2>账号密码登录</h2>
+        <span class="tag blue">Test Ready</span>
       </div>
-      <label class="field">手机号<input type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" data-login-phone /></label>
-      <button class="primary-button submit-plan" type="button" data-action="phone-login">手机号登录</button>
-      <p class="small muted" style="margin: 10px 0 0;">当前版本为 Demo 登录，不发送真实短信验证码。</p>
-    </section>
-
-    <section class="section plan-card">
-      <div class="section-head">
-        <h2>飞书账号登录</h2>
-        <span class="tag green">企业账号</span>
-      </div>
-      <p class="small muted">点击后模拟飞书 OAuth 登录。真实上线时可替换为飞书开放平台授权回调。</p>
-      <button class="ghost-button lark-login-button" type="button" data-action="lark-login">使用飞书账号登录</button>
+      <label class="field">账号<input type="text" autocomplete="username" placeholder="请输入账号" data-login-username /></label>
+      <label class="field" style="margin-top: 10px;">密码<input type="password" autocomplete="current-password" placeholder="请输入密码" data-login-password /></label>
+      <button class="primary-button submit-plan" type="button" data-action="password-login">登录</button>
+      <p class="small muted" style="margin: 10px 0 0;">测试账号：test；测试密码：test123。</p>
     </section>
 
     ${account.loggedIn ? `<button class="ghost-button logout-button" type="button" data-action="logout">退出登录</button>` : ""}
@@ -896,8 +882,7 @@ function bindDynamicEvents() {
       const action = button.dataset.action;
       if (action === "open-plan") setView("plan");
       if (action === "submit-plan") submitPlanUpdate();
-      if (action === "phone-login") loginAccount("phone");
-      if (action === "lark-login") loginAccount("lark");
+      if (action === "password-login") loginAccount();
       if (action === "logout") logoutAccount();
       if (action === "simulate-full-day") {
         state.meals.dinner = { ...mealPresets.dinner, uploaded: true, preview: null };
